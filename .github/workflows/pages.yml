@@ -3,14 +3,6 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - 'docs/**'
-      - 'src/**'
-      - 'example/**'
-      - 'server.js'
-      - 'package.json'
-      - 'rollup.config.js'
-      - 'tsconfig.json'
   workflow_dispatch:
 
 permissions:
