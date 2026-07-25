@@ -28,7 +28,15 @@
     "demo:check": "node scripts/check-pages.js",
     "test:example": "npx playwright test tests/example.spec.js",
     "test:example:headed": "npx playwright test tests/example.spec.js --headed",
-    "test:server": "python tests/test_server.py"
+    "test:server": "python tests/test_server.py",
+    "test:protocol": "npx playwright test tests/protocol/*.spec.js",
+    "test:protocol:functional": "npx playwright test tests/protocol/functional.spec.js",
+    "test:protocol:robustness": "npx playwright test tests/protocol/robustness.spec.js",
+    "test:protocol:ux": "npx playwright test tests/protocol/ux.spec.js",
+    "test:protocol:technical": "npx playwright test tests/protocol/technical.spec.js",
+    "test:protocol:reproducibility": "npx playwright test tests/protocol/reproducibility.spec.js",
+    "protocol:report": "node tests/protocol/scripts/generate-report.js",
+    "protocol:certify": "npm run test:protocol && npm run protocol:report"
   },
   "keywords": [
     "audio",

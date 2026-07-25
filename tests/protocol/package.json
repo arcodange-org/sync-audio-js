@@ -1,0 +1,26 @@
+{
+  "name": "sync-audio-protocol-tests",
+  "version": "1.0.0",
+  "description": "QA Protocol Tests for SyncAudio Library",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:functional": "playwright test functional.spec.js",
+    "test:robustness": "playwright test robustness.spec.js",
+    "test:technical": "playwright test technical.spec.js",
+    "test:ux": "playwright test ux.spec.js",
+    "test:reproducibility": "playwright test reproducibility.spec.js",
+    "test:all": "playwright test *.spec.js",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "report": "node scripts/generate-report.js",
+    "certify": "npm run test:all && npm run report"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.44.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.44.0"
+  }
+}

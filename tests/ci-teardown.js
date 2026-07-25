@@ -3,26 +3,20 @@
  * Stops the local server
  */
 
-const { ciSetup } = require('./ci-setup');
-
 module.exports = async (config) => {
-  console.log('\ud83e\uddf9 Running CI teardown for SyncAudio tests');
+  console.log('🛑 Running CI teardown for SyncAudio tests');
   
-  // Get the server process
-  const serverProcess = ciSetup.serverProcess ? ciSetup.serverProcess() : null;
-  
-  if (serverProcess) {
+  if (config && config.globalSetupResult && config.globalSetupResult.serverProcess) {
+    const serverProcess = config.globalSetupResult.serverProcess;
     console.log('Stopping local server...');
     serverProcess.kill();
     
-    // Wait for process to exit
     await new Promise((resolve) => {
       serverProcess.on('exit', () => {
-        console.log('\u2705 Local server stopped');
+        console.log('✅ Local server stopped');
         resolve();
       });
       
-      // Force kill after 5 seconds
       setTimeout(() => {
         serverProcess.kill('SIGKILL');
         resolve();
