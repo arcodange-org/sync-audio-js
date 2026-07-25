@@ -47,12 +47,14 @@ jobs:
       - name: Build static site
         run: |
           mkdir -p _site
-          # Copy docs folder (main page)
+          # Copy docs folder (main page with index.html)
           cp -r docs/* _site/
-          # Copy built library
-          cp -r dist/* _site/
-          # Copy example files
-          cp -r example/* _site/
+          # Copy built library to dist folder
+          mkdir -p _site/dist
+          cp -r dist/* _site/dist/
+          # Copy example files to example folder
+          mkdir -p _site/example
+          cp -r example/* _site/example/
           # Copy source for reference
           mkdir -p _site/src
           cp -r src/* _site/src/
