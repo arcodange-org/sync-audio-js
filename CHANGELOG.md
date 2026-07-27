@@ -14,9 +14,11 @@ Audit of the codebase and the fixes it produced. Full write-up in
 - **Clock synchronization was never started.** `_initClockSync()` was never
   called, leaving `clockSync` null in WebSocket mode and making `startSync()`
   throw.
-- **The NTP offset formula was wrong.** It mixed round-trip delay with an
-  inverted offset: with clocks in agreement and a 300 ms round trip it
-  reported a 150 ms offset that did not exist. Now uses the standard
+- **The NTP offset formula was wrong.** It used the client receive instant
+  twice, yielding `3R/4 - offset/2` for a round trip `R` — round-trip delay
+  mixed with a halved, sign-inverted offset. With clocks in agreement and a
+  300 ms round trip it reported 225 ms of offset that did not exist, and a
+  real +120 ms offset came back as -30 ms. Now uses the standard
   `((T2 - T1) + (T3 - T4)) / 2`, with round-trip time reported separately and
   a median over recent samples.
 - **The master broadcast a zero offset** every cycle, resetting every peer's

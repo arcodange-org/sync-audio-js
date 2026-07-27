@@ -268,10 +268,12 @@ const roundTripTime = (T4 - T1) - (T3 - T2);
 `offset` is how far the server clock leads the client clock. A client
 converts to shared time with `Date.now() + offset`.
 
-Both terms are required. Averaging only the outbound leg — or subtracting
-the two legs instead of adding them — mixes round-trip delay into the
-result: with clocks in perfect agreement and a 300 ms round trip, such a
-formula reports a 150 ms offset that does not exist.
+Both terms are required, and both server timestamps must come from the
+server. Substituting the client's receive instant for `T2` yields
+`3·rtt/4 - offset/2`, which mixes round-trip delay with a halved and
+sign-inverted offset: with clocks in perfect agreement and a 300 ms round
+trip it reports 225 ms of offset that does not exist, and a real +120 ms
+offset comes back as -30 ms.
 
 **Robustness:**
 - Reject a sample whose `|offset|` exceeds a sane bound (500 ms by default);

@@ -48,13 +48,21 @@ const offset = ((T2 - data.T1) + (T2 - data.T4)) / 2;
 ```
 
 La formule NTP correcte est `((T2 - T1) + (T3 - T4)) / 2`, où T2/T3 sont les
-horodatages **serveur**. Le code additionnait deux termes mesurés côté client :
-le résultat valait `3·RTT/4 - offset/2`, soit un mélange de latence réseau et
-d'offset inversé.
+horodatages **serveur**. Le code utilisait deux fois l'instant de réception
+client : en notant `θ` le décalage réel et `R` l'aller-retour, le résultat
+valait `3R/4 − θ/2` — un mélange de latence réseau et d'offset divisé par
+deux et inversé.
 
-Vérifiable : avec des horloges parfaitement alignées et 300 ms d'aller-retour,
-l'ancienne formule annonçait 150 ms de décalage inexistant — et le
-compensait, désynchronisant des appareils qui étaient à l'heure.
+Concrètement :
+
+| Décalage réel | Aller-retour | Ancienne formule | Corrigée |
+| ---: | ---: | ---: | ---: |
+| 0 ms | 300 ms | **225 ms** | 0 ms |
+| +120 ms | 40 ms | **−30 ms** | +120 ms |
+| −200 ms | 30 ms | **+122,5 ms** | −200 ms |
+
+Deux appareils parfaitement à l'heure se voyaient donc appliquer 225 ms de
+compensation, et un décalage réel ressortait avec le signe inverse.
 
 S'ajoutait un second problème : à chaque cycle, le maître diffusait
 `{type: 'sync-offset', offset: 0}`, et `_handleOffsetUpdate` faisait

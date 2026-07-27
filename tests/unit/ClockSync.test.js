@@ -204,3 +204,41 @@ test('destroy detaches the socket listener and stops the timer', async () => {
   await new Promise(resolve => setTimeout(resolve, 40));
   assert.equal(ws.sent.length, sentAfterDestroy, 'periodic sync kept running after destroy');
 });
+
+test('the documented failure modes of the old formula are what the fix removes', async (t) => {
+  // These numbers appear in AUDIT.md, CHANGELOG.md and PROTOCOL.md. Pinned
+  // here so the documentation cannot drift away from the behaviour.
+  //
+  // The original code used the client's receive instant in place of the
+  // server's T2, giving `3R/4 - offset/2` for a round trip R.
+  const oldFormula = (T1, serverStamp, T4) => ((T4 - T1) + (T4 - serverStamp)) / 2;
+
+  const cases = [
+    { theta: 0, rtt: 300, oldResult: 225 },
+    { theta: 120, rtt: 40, oldResult: -30 },
+    { theta: -200, rtt: 30, oldResult: 122.5 }
+  ];
+
+  for (const { theta, rtt, oldResult } of cases) {
+    const T1 = 0;
+    const serverStamp = T1 + rtt / 2 + theta;
+    const T4 = T1 + rtt;
+    assert.equal(
+      oldFormula(T1, serverStamp, T4), oldResult,
+      `documented old-formula result for theta=${theta}, rtt=${rtt} is wrong`
+    );
+  }
+
+  // And the shipped implementation recovers each offset for real.
+  for (const { theta, rtt } of cases) {
+    const ws = new FakeWebSocket();
+    serverRespondingWith(ws, { offsetMs: theta, rttMs: rtt });
+    const clock = new ClockSync(ws);
+    const { offset } = await clock.measureClockOffset();
+    assert.ok(
+      Math.abs(offset - theta) < 20,
+      `expected ~${theta}, got ${offset} (rtt ${rtt})`
+    );
+    clock.destroy();
+  }
+});
