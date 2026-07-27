@@ -27,11 +27,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Check TypeScript
-        run: npx tsc --noEmit || true
-
+      # These were suffixed with `|| true`, and the lint invocation passed
+      # --no-eslintrc so it ignored the project's rules entirely. A release
+      # could therefore ship code that neither typechecks nor lints.
       - name: Lint
-        run: npx eslint src/**/*.js --no-eslintrc --parser-options=ecmaVersion:2020,sourceType:module || true
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:unit
 
       - name: Build
         run: npm run build
@@ -84,7 +90,7 @@ jobs:
             ### What's New
             - Automatic Bluetooth latency measurement
             - Clock synchronization via WebSocket
-            - Database of 50+ Bluetooth headphone latencies
+            - Reference latency database for common Bluetooth headphones
             - AudioPlayer class for precise playback
             - ClockSync class for network time sync
           files: |
