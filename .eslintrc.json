@@ -16,15 +16,27 @@
     "linebreak-style": ["error", "unix"],
     "quotes": ["error", "single"],
     "semi": ["error", "always"],
-    "no-console": "warn",
-    "no-unused-vars": "warn",
-    "no-constant-condition": "warn"
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "no-unused-vars": "error",
+    "no-constant-condition": "warn",
+    "eqeqeq": ["error", "smart"],
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-throw-literal": "error",
+    "no-return-await": "error"
   },
   "overrides": [
     {
       "files": ["*.test.js", "*.spec.js"],
       "env": {
         "jest": true
+      }
+    },
+    {
+      "files": ["server.js", "scripts/**/*.js", "servers/**/*.js"],
+      "parserOptions": { "sourceType": "script" },
+      "rules": {
+        "no-console": "off"
       }
     }
   ]

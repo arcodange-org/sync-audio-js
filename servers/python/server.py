@@ -159,16 +159,24 @@ async def websocket_endpoint(websocket: WebSocket):
                 print(f"[{datetime.now().isoformat()}] Received from {client_id}: {message_type}")
                 
                 if message_type == "sync-ping":
-                    # Handle clock sync ping
-                    if client_id != manager.master:
-                        await websocket.send_json({
-                            "type": "sync-pong",
-                            "requestId": message.get("requestId"),
-                            "T1": message.get("T1"),
-                            "T4": int(datetime.now().timestamp() * 1000)
-                        })
-                
-                elif message_type in ["start", "stop", "pause"]:
+                    # The server is the time reference for every client,
+                    # master included, so it always answers. T2/T3 are the
+                    # receive and send instants an NTP-style offset needs;
+                    # they coincide here.
+                    now_ms = int(datetime.now().timestamp() * 1000)
+                    await websocket.send_json({
+                        "type": "sync-pong",
+                        "requestId": message.get("requestId"),
+                        "T1": message.get("T1"),
+                        "T2": now_ms,
+                        "T3": now_ms,
+                        "T4": now_ms
+                    })
+
+                elif message_type in [
+                    "start", "play", "stop", "pause",
+                    "seek", "seeking", "timeupdate", "track-change"
+                ]:
                     # Forward control messages
                     await manager.broadcast_control(message, client_id)
                 

@@ -26,8 +26,10 @@ const config = {
   
   // Use configuration
   use: {
-    // Base URL for tests
-    baseURL: 'https://arcodange-org.github.io/sync-audio-js/',
+    // Defaults to the deployed site, so the suite tests production unless
+    // told otherwise. Point it at http://localhost:8080 (npm start) to
+    // exercise local changes instead.
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'https://arcodange-org.github.io/sync-audio-js/',
     
     // Browser configuration
     trace: 'on-first-retry',

@@ -120,7 +120,9 @@
     
     <audio id="audioPlayer" controls></audio>
 
-    <script src="https://arcodange-org.github.io/sync-audio-js/dist/index.js"></script>
+    <!-- Relative path so the local dev server (npm start) serves the local
+         build; on GitHub Pages this resolves to the deployed dist/ too. -->
+    <script src="../dist/index.js"></script>
     <script>
         // Configuration
         const config = {
