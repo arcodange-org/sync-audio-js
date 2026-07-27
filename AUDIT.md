@@ -336,3 +336,9 @@ répertoire est bien capturée.
 - **Aucune authentification** sur le serveur : le premier client connecté
   devient maître et pilote la session. Acceptable pour une démonstration, à
   traiter avant tout déploiement public.
+- **Les workflows CI n'ont pas pu être remplacés directement.** Le jeton
+  utilisé pour ouvrir la pull request n'a pas la portée `workflow` et ne peut
+  donc pas écrire sous `.github/workflows/`. Les trois fichiers corrigés sont
+  déposés dans `.github/workflows-proposed/`, avec la commande pour les
+  mettre en place. **Tant que ce déplacement n'est pas fait, les points de la
+  section 4 restent non appliqués** : la CI continue de masquer ses échecs.
