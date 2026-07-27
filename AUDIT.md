@@ -101,7 +101,37 @@ navigateurs plafonnent leur nombre.
 raised-cosine pour éviter le clic, première détection retenue, balayage de
 toute la bande, contextes fermés, médiane sur les tentatives.
 
-### 1.5 Le message `play` n'était relayé par aucun serveur
+### 1.5 La démonstration ne pouvait pas fonctionner : mauvaise forme du global UMD
+
+`example/index.html` — comme `simple.html`, `bluetooth.html` et le README —
+fait `new SyncAudio(config)` et `SyncAudio.isSetSinkIdSupported()`.
+
+Or `src/index.js` exporte à la fois un export par défaut (la classe) et des
+exports nommés. Rollup résout cette combinaison en `exports: 'named'` : le
+global du navigateur est alors un **objet d'espace de noms**, pas la classe.
+Il avertissait d'ailleurs à chaque build (« Consumers of your bundle will have
+to use chunk.default »), sans que personne n'en tire les conséquences.
+
+Vérifié dans un navigateur réel, sur l'artefact `dist/index.js` de `main` —
+celui effectivement déployé :
+
+```
+typeof window.SyncAudio        →  "object"   (attendu : "function")
+window.SyncAudio.isSetSinkIdSupported  →  undefined
+```
+
+La page échouait donc immédiatement sur
+`SyncAudio.isSetSinkIdSupported is not a function` et restait bloquée sur
+« Loading… ». **La démonstration publique n'a jamais fonctionné.**
+
+**Corrigé** : un point d'entrée UMD dédié (`src/umd.js`) accroche les exports
+nommés à la classe et l'exporte seule, si bien que le global *est* le
+constructeur tout en conservant le reste de l'API
+(`SyncAudio.AudioPlayer`, etc.). Le build ESM garde ses exports nommés.
+Les quatre voies de consommation sont vérifiées : global navigateur,
+`require()`, `import` nommé, et typage TypeScript.
+
+### 1.6 Le message `play` n'était relayé par aucun serveur
 
 `SyncAudio.play()` envoyait `{type: 'play'}`. Les quatre serveurs de référence
 ne relayaient que `start`, `stop` et `pause`. Le message arrivait au serveur et
@@ -294,9 +324,12 @@ répertoire est bien capturée.
 
 ### 4.1 Ce que le masquage cachait, constaté en direct
 
-Le premier passage de CI sur cette branche l'a démontré concrètement : le job
-QA a rapporté **success** alors que Playwright échouait au chargement. Deux
-causes, dont une antérieure à cet audit :
+Les passages de CI sur cette branche l'ont démontré concrètement. Au premier,
+le job QA a rapporté **success** alors que Playwright échouait au chargement
+de *tous* ses fichiers. Au second, une fois le chargement réparé, il a de
+nouveau rapporté **success** avec **28 tests en échec sur 65**.
+
+Deux causes au non-chargement, dont une antérieure à cet audit :
 
 - **`tests/protocol/package.json` déclarait `"type": "module"`** alors que les
   cinq fichiers `*.spec.js` utilisent `require()`. Les fichiers étaient donc
@@ -313,6 +346,29 @@ Les 8 fichiers de spécification se chargent maintenant sans erreur et
 Playwright découvre 65 cas. C'est l'illustration exacte du problème décrit
 plus haut : la panne était totale, permanente, et le tableau de bord restait
 vert.
+
+**Résultat réel une fois les fichiers chargés : 37 passent, 28 échouent.**
+Ces 28 échecs ont été reproduits localement et triés un par un ; aucun n'est
+causé par cet audit :
+
+- **Bug UMD** (voir 1.5) : la page de démonstration restait sur « Loading… ».
+  Corrigé ici ; 2 tests de plus passent, et la page s'initialise désormais
+  sans erreur console.
+- **API Playwright inexistante** : `expect(...).toHaveCountGreaterThan()`
+  n'existe pas (`tests/qa.spec.js:219` et `:300`). Bug du test lui-même.
+- **Sélecteur ambigu** : `locator('text=Perfect Sync')` correspond à deux
+  éléments → « strict mode violation » (`qa.spec.js:94`).
+- **Paquet npm absent** : `https://unpkg.com/sync-audio@latest/dist/index.js`
+  renvoie une erreur — la bibliothèque n'est pas publiée (`qa.spec.js:142`,
+  `:158`).
+- **Assertions décalées** du site déployé : grille responsive attendue à
+  `1fr`, obtenue à `253px` ; attribut `preload` attendu `auto`, obtenu `null`.
+- **Câblage UI de la page d'exemple** et **URL audio externes injoignables**
+  pour le reste.
+
+Ces échecs relèvent de la suite de tests et de la page de démonstration, pas
+de la bibliothèque ; les corriger dépasse le périmètre de cet audit, mais ils
+sont maintenant **visibles**, ce qui était l'objectif.
 
 ### Autres points de configuration
 

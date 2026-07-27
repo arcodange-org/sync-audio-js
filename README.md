@@ -68,10 +68,13 @@ audioSync.on('error', (error) => {
 
 ### Via CDN
 
+The UMD build exposes the class as the `SyncAudio` global, with the other
+exports hung off it (`SyncAudio.AudioPlayer`, `SyncAudio.ClockSync`, …).
+
 ```html
 <script src="https://unpkg.com/sync-audio@1.0.0/dist/index.js"></script>
 <script>
-  const audioSync = new SyncAudio.default({
+  const audioSync = new SyncAudio({
     websocketUrl: 'ws://localhost:8080',
     audioFile: 'your-song.mp3'
   });

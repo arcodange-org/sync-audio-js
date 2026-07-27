@@ -28,6 +28,14 @@ Audit of the codebase and the fixes it produced. Full write-up in
   always fell back to the 80 ms default. The chirp phase formula was also
   wrong (swept at twice the intended rate), and latency was averaged over all
   detections instead of taken from the first.
+- **The UMD global was a namespace object, not the class.** `src/index.js`
+  mixes a default export with named ones, which Rollup resolves to
+  `exports: 'named'` — so `new SyncAudio(config)` and
+  `SyncAudio.isSetSinkIdSupported()`, which the README and every page in
+  `example/` call, both failed. Verified against the deployed bundle: the
+  demo page errored immediately and sat on "Loading…", so it had never
+  worked. A dedicated UMD entry now attaches the named exports to the class
+  and exports it alone, making the global the constructor.
 - **`play` was relayed by no server.** Along with `seek`, `seeking`,
   `timeupdate` and `track-change` — sent by the client, unspecified in the
   protocol, dropped by all four reference servers.
