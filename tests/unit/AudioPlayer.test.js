@@ -200,3 +200,37 @@ test('a throwing listener does not stop the others', () => {
 
   player.destroy();
 });
+
+test('a media error is reported with a readable message', () => {
+  const audio = new FakeAudioElement();
+  const player = new AudioPlayer(audio);
+  const seen = [];
+  player.addEventListener('error', (e) => seen.push(e));
+
+  // The element exposes a MediaError; the dispatched event carries no message.
+  audio.error = { code: 2 };
+  audio.dispatch('error', new Event('error'));
+
+  assert.equal(seen.length, 1);
+  // Forwarding the raw DOM event left consumers printing "unknown error".
+  assert.ok(seen[0] instanceof Error, 'listeners should receive an Error');
+  assert.match(seen[0].message, /Network error/);
+  assert.equal(seen[0].code, 2);
+
+  player.destroy();
+});
+
+test('an unrecognised media error still yields a message', () => {
+  const audio = new FakeAudioElement();
+  const player = new AudioPlayer(audio);
+  const seen = [];
+  player.addEventListener('error', (e) => seen.push(e));
+
+  audio.error = null;
+  audio.dispatch('error', new Event('error'));
+
+  assert.ok(seen[0] instanceof Error);
+  assert.ok(seen[0].message.length > 0, 'message must never be empty');
+
+  player.destroy();
+});

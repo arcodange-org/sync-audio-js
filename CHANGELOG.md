@@ -36,6 +36,18 @@ Audit of the codebase and the fixes it produced. Full write-up in
   demo page errored immediately and sat on "Loading…", so it had never
   worked. A dedicated UMD entry now attaches the named exports to the class
   and exports it alone, making the global the constructor.
+- **The site's landing page did not use the library at all.**
+  `docs/index.html` shipped its own inline `DemoSyncAudio` reimplementation
+  and pointed it at a hardcoded third-party WebSocket host, with a dead
+  `||` fallback and errors that only reached `console.error`. When that host
+  stopped answering, the page sat there silently. It now runs the real
+  library in `broadcast` mode — two `SyncAudio` instances over a
+  BroadcastChannel, no server required — with deterministic roles and
+  visible error reporting.
+- **Media errors were reported as "unknown error".** `AudioPlayer` forwarded
+  the raw DOM `error` event, whose `message` is undefined. It now emits a
+  `MediaPlaybackError` carrying a readable message, the `MediaError` code and
+  the original event.
 - **`play` was relayed by no server.** Along with `seek`, `seeking`,
   `timeupdate` and `track-change` — sent by the client, unspecified in the
   protocol, dropped by all four reference servers.

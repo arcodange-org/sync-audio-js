@@ -12,6 +12,47 @@ const DEFAULT_CONFIG = {
 
 const EVENTS = ['play', 'pause', 'stop', 'error', 'timeupdate', 'seeking', 'seeked', 'ended'];
 
+/** Human-readable text for each HTMLMediaElement MediaError code. */
+const MEDIA_ERROR_MESSAGES = {
+  1: 'Playback aborted',
+  2: 'Network error while loading audio',
+  3: 'Audio decoding failed',
+  4: 'Audio source not supported or unreachable'
+};
+
+/** Error raised for an HTMLMediaElement failure, with the media details kept. */
+export class MediaPlaybackError extends Error {
+  /**
+   * @param {string} message
+   * @param {number|undefined} code - MediaError code, when the element gave one
+   * @param {Event|undefined} originalEvent - the DOM event that triggered this
+   */
+  constructor(message, code, originalEvent) {
+    super(message);
+    this.name = 'MediaPlaybackError';
+    this.code = code;
+    this.originalEvent = originalEvent;
+  }
+}
+
+/**
+ * Turn a media `error` event into an Error carrying a usable message.
+ *
+ * The element dispatches a bare Event whose `message` is undefined, so
+ * forwarding it as-is left consumers reporting "unknown error" for every
+ * media failure. The original event stays available on `.originalEvent`.
+ *
+ * @param {Event} event
+ * @param {HTMLMediaElement} audio
+ * @returns {MediaPlaybackError}
+ */
+function toMediaError(event, audio) {
+  const mediaError = audio && audio.error;
+  const code = mediaError ? mediaError.code : undefined;
+  const detail = (mediaError && mediaError.message) || MEDIA_ERROR_MESSAGES[code];
+  return new MediaPlaybackError(detail || 'Audio playback error', code, event);
+}
+
 function emptyListeners() {
   return EVENTS.reduce((acc, event) => {
     acc[event] = [];
@@ -44,7 +85,7 @@ export class AudioPlayer {
       // see a single `stop` rather than `pause` immediately followed by `stop`.
       pause: () => { this._isPlaying = false; if (!this._stopping) this._notifyListeners('pause'); },
       ended: () => { this._isPlaying = false; this._notifyListeners('ended'); this._notifyListeners('stop'); },
-      error: (e) => this._notifyListeners('error', e),
+      error: (e) => this._notifyListeners('error', toMediaError(e, this.audio)),
       timeupdate: () => this._notifyListeners('timeupdate', this.audio.currentTime),
       seeking: () => this._notifyListeners('seeking', this.audio.currentTime),
       seeked: () => this._notifyListeners('seeked', this.audio.currentTime)
