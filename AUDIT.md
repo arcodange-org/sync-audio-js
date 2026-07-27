@@ -292,6 +292,28 @@ Les tests ne se contentent pas de passer : vérifié en réintroduisant les bugs
 d'origine, 5 tests échouent sur l'ancienne formule NTP, et la traversée de
 répertoire est bien capturée.
 
+### 4.1 Ce que le masquage cachait, constaté en direct
+
+Le premier passage de CI sur cette branche l'a démontré concrètement : le job
+QA a rapporté **success** alors que Playwright échouait au chargement. Deux
+causes, dont une antérieure à cet audit :
+
+- **`tests/protocol/package.json` déclarait `"type": "module"`** alors que les
+  cinq fichiers `*.spec.js` utilisent `require()`. Les fichiers étaient donc
+  traités comme des modules ES et échouaient tous au chargement avec
+  `ReferenceError: require is not defined`. Introduit avec la suite elle-même
+  (commit `db297b1`, « comprehensive QA protocol ») : **ce protocole de QA
+  n'a jamais tourné une seule fois**, et le `|| echo` l'a masqué depuis.
+  Corrigé en retirant `"type": "module"`.
+- **`testDir: './tests'`** faisait ramasser par Playwright les nouveaux tests
+  `node:test` de `tests/unit/`, qui ne sont pas des tests Playwright. Corrigé
+  par `testIgnore: '**/unit/**'` dans les deux configurations.
+
+Les 8 fichiers de spécification se chargent maintenant sans erreur et
+Playwright découvre 65 cas. C'est l'illustration exacte du problème décrit
+plus haut : la panne était totale, permanente, et le tableau de bord restait
+vert.
+
 ### Autres points de configuration
 
 - **`dist/` était suivi par git tout en étant dans `.gitignore`** — intention
@@ -331,10 +353,11 @@ répertoire est bien capturée.
 ## 6. Ce qui n'a pas été fait
 
 - **Les suites Playwright existantes** (`tests/*.spec.js`, `tests/protocol/`)
-  n'ont pas été réécrites. Elles visent le site déployé et nécessitent des
-  navigateurs ; elles sont hors du périmètre de cet audit du code source.
-  Elles s'exécutaient jusqu'ici sous `continue-on-error`, donc leur état réel
-  est inconnu — c'est le premier point à reprendre.
+  n'ont pas été réécrites : elles visent le site déployé et nécessitent des
+  navigateurs. En revanche, la raison pour laquelle elles ne s'exécutaient pas
+  a été trouvée et corrigée (voir 4.1) ; leurs 65 cas se chargent désormais,
+  mais **leur résultat réel reste inconnu** faute de pouvoir les lancer ici.
+  C'est le premier point à reprendre.
 - **La reconnexion automatique** après une coupure WebSocket n'existe pas ; le
   client émet `disconnect` et s'arrête là.
 - **Les serveurs Go et Rust n'ont pas été compilés** (chaînes absentes de cet

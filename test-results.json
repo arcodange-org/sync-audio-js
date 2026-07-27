@@ -1,0 +1,1679 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/user/sync-audio-js/node_modules/.bin/playwright",
+      "test",
+      "--config=playwright.ci.config.js",
+      "--list"
+    ],
+    "configFile": "/home/user/sync-audio-js/playwright.ci.config.js",
+    "rootDir": "/home/user/sync-audio-js/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "/home/user/sync-audio-js/tests/ci-setup.js",
+    "globalTeardown": "/home/user/sync-audio-js/tests/ci-teardown.js",
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/user/sync-audio-js/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/user/sync-audio-js/tests",
+        "testIgnore": [
+          "**/unit/**"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results.json"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "playwright-report"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.61.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "demo-video.spec.js",
+      "file": "demo-video.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "SyncAudio Demo Video",
+          "file": "demo-video.spec.js",
+          "line": 28,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Record SyncAudio demo walkthrough",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a515613ee975cc08c3b1-4e685d3cb67c39eb9d1f",
+              "file": "demo-video.spec.js",
+              "line": 29,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "SyncAudio Screenshot Showcase",
+          "file": "demo-video.spec.js",
+          "line": 140,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Capture hero section screenshot",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a515613ee975cc08c3b1-182b5de7e8799c932ddb",
+              "file": "demo-video.spec.js",
+              "line": 141,
+              "column": 3
+            },
+            {
+              "title": "Capture features section screenshot",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a515613ee975cc08c3b1-f08399e6b4de86b23df7",
+              "file": "demo-video.spec.js",
+              "line": 155,
+              "column": 3
+            },
+            {
+              "title": "Capture demo section screenshot",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a515613ee975cc08c3b1-56463ad207b4bdcf0f97",
+              "file": "demo-video.spec.js",
+              "line": 168,
+              "column": 3
+            },
+            {
+              "title": "Capture full page screenshot",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a515613ee975cc08c3b1-4dadd4def47d0afab2fc",
+              "file": "demo-video.spec.js",
+              "line": 181,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Create Demo GIF Frames",
+          "file": "demo-video.spec.js",
+          "line": 201,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Capture demo interaction frames",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a515613ee975cc08c3b1-93d738159983da9d592a",
+              "file": "demo-video.spec.js",
+              "line": 202,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "example.spec.js",
+      "file": "example.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Example Page Load",
+          "file": "example.spec.js",
+          "line": 18,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Page loads successfully",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-5ae07098959b573ca40a",
+              "file": "example.spec.js",
+              "line": 24,
+              "column": 3
+            },
+            {
+              "title": "Connection mode selection is visible",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-538daed2e3dc87ed72a3",
+              "file": "example.spec.js",
+              "line": 29,
+              "column": 3
+            },
+            {
+              "title": "Session information is displayed",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-3f1d83871765c5b271e1",
+              "file": "example.spec.js",
+              "line": 38,
+              "column": 3
+            },
+            {
+              "title": "Audio devices section is visible",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-9f0fa700ed9b17fcd745",
+              "file": "example.spec.js",
+              "line": 51,
+              "column": 3
+            },
+            {
+              "title": "Music track selector is visible",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-0d2c3f32eb1e23cfbee3",
+              "file": "example.spec.js",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "Playback controls are visible",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-e91f467ad76290897c98",
+              "file": "example.spec.js",
+              "line": 68,
+              "column": 3
+            },
+            {
+              "title": "Audio player element is present",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-8fa9001584967e5ffff1",
+              "file": "example.spec.js",
+              "line": 80,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Local Mode (BroadcastChannel)",
+          "file": "example.spec.js",
+          "line": 90,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Alias is generated and unique",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-2cdb6368a0f63e5a4e96",
+              "file": "example.spec.js",
+              "line": 106,
+              "column": 3
+            },
+            {
+              "title": "Multiple tabs connect and see each other",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-473003a7fc2fa2bb2d5e",
+              "file": "example.spec.js",
+              "line": 124,
+              "column": 3
+            },
+            {
+              "title": "Master can start synchronization",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-456c45b18ccc936644f5",
+              "file": "example.spec.js",
+              "line": 154,
+              "column": 3
+            },
+            {
+              "title": "Play/Pause button toggles correctly",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-42f98a7a5cbfa2970375",
+              "file": "example.spec.js",
+              "line": 178,
+              "column": 3
+            },
+            {
+              "title": "Music selector changes audio file",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-93ea662beeeb64b0e62a",
+              "file": "example.spec.js",
+              "line": 193,
+              "column": 3
+            },
+            {
+              "title": "Refresh devices button works",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-8608ef64e0b00e8291c1",
+              "file": "example.spec.js",
+              "line": 205,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Server Mode (WebSocket)",
+          "file": "example.spec.js",
+          "line": 223,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Shows server mode instructions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-a585dd0abe15581e1193",
+              "file": "example.spec.js",
+              "line": 236,
+              "column": 3
+            },
+            {
+              "title": "Connects to WebSocket server when available",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-9f87534c872ddffb642f",
+              "file": "example.spec.js",
+              "line": 244,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Audio Device Management",
+          "file": "example.spec.js",
+          "line": 255,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Lists audio output devices",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-25f447f48af7e55fcfcd",
+              "file": "example.spec.js",
+              "line": 260,
+              "column": 3
+            },
+            {
+              "title": "Shows current device information",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-8b8db50ea614ec360b08",
+              "file": "example.spec.js",
+              "line": 269,
+              "column": 3
+            },
+            {
+              "title": "Device cards are clickable",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-91fdc725cf8a480392d8",
+              "file": "example.spec.js",
+              "line": 277,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Browser Feature Detection",
+          "file": "example.spec.js",
+          "line": 295,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Detects BroadcastChannel support",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-cfbd7206e3a3d300fa12",
+              "file": "example.spec.js",
+              "line": 300,
+              "column": 3
+            },
+            {
+              "title": "Detects enumerateDevices support",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-8c6034d9830798f2da58",
+              "file": "example.spec.js",
+              "line": 309,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Responsive Design",
+          "file": "example.spec.js",
+          "line": 321,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Works on mobile viewport",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-433517d5c30f74c3e954",
+              "file": "example.spec.js",
+              "line": 326,
+              "column": 3
+            },
+            {
+              "title": "Works on tablet viewport",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd9b2edffe9b7501040c-e58f8cf407040f3ea3f1",
+              "file": "example.spec.js",
+              "line": 338,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "protocol/functional.spec.js",
+      "file": "protocol/functional.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Functional - Audio Synchronization (1.1)",
+          "file": "protocol/functional.spec.js",
+          "line": 35,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Two devices maintain synchronization within threshold",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd304f63d1c7aedbffa8-bf19b1ad805aa16a7497",
+              "file": "protocol/functional.spec.js",
+              "line": 36,
+              "column": 3
+            },
+            {
+              "title": "Synchronization degrades gracefully with network issues",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd304f63d1c7aedbffa8-cc651549ffc5aa22a321",
+              "file": "protocol/functional.spec.js",
+              "line": 90,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Functional - Bluetooth Latency Measurement (1.2)",
+          "file": "protocol/functional.spec.js",
+          "line": 142,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Bluetooth latency measurement is within expected range",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd304f63d1c7aedbffa8-c1979919973057b9404a",
+              "file": "protocol/functional.spec.js",
+              "line": 143,
+              "column": 3
+            },
+            {
+              "title": "Bluetooth latency is stable across multiple measurements",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd304f63d1c7aedbffa8-01db9e35cadfcb7e0aff",
+              "file": "protocol/functional.spec.js",
+              "line": 155,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Functional - Clock Synchronization (1.3)",
+          "file": "protocol/functional.spec.js",
+          "line": 184,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Clock offset is measured and compensated",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd304f63d1c7aedbffa8-6541feb29064c0f72e69",
+              "file": "protocol/functional.spec.js",
+              "line": 185,
+              "column": 3
+            },
+            {
+              "title": "Clock synchronization stabilizes over time",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "dd304f63d1c7aedbffa8-043babe2494e3b01c7ac",
+              "file": "protocol/functional.spec.js",
+              "line": 221,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "protocol/reproducibility.spec.js",
+      "file": "protocol/reproducibility.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Reproducibility - Determinism (5.1)",
+          "file": "protocol/reproducibility.spec.js",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Same configuration produces consistent synchronization results",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3b564201a4fe014c6f43-adbd7c3f5b94f1e56ecb",
+              "file": "protocol/reproducibility.spec.js",
+              "line": 7,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Reproducibility - Portability (5.2)",
+          "file": "protocol/reproducibility.spec.js",
+          "line": 12,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Core functionality works on all supported browsers",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3b564201a4fe014c6f43-97e3982fc32492b805e3",
+              "file": "protocol/reproducibility.spec.js",
+              "line": 13,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "protocol/robustness.spec.js",
+      "file": "protocol/robustness.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Robustness - Network Resilience (2.1)",
+          "file": "protocol/robustness.spec.js",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Synchronization works with 0ms latency",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3cc9e9bb3df547cf5e2d-293cdc2de80750c17873",
+              "file": "protocol/robustness.spec.js",
+              "line": 7,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Robustness - Disconnection Handling (2.2)",
+          "file": "protocol/robustness.spec.js",
+          "line": 27,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Master disconnection triggers new election",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3cc9e9bb3df547cf5e2d-ce278fda1a0be9917b42",
+              "file": "protocol/robustness.spec.js",
+              "line": 28,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Robustness - Multi-Device Compatibility (2.3)",
+          "file": "protocol/robustness.spec.js",
+          "line": 33,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Three devices maintain synchronization",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3cc9e9bb3df547cf5e2d-44596052d3a66495b199",
+              "file": "protocol/robustness.spec.js",
+              "line": 34,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "protocol/technical.spec.js",
+      "file": "protocol/technical.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Technical - WebSocket Protocol Precision (4.1)",
+          "file": "protocol/technical.spec.js",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "WebSocket messages are delivered correctly",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ff7fae4019a9a829ddeb-389318cde105ce43fc03",
+              "file": "protocol/technical.spec.js",
+              "line": 7,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Technical - Bluetooth Latency Compensation (4.2)",
+          "file": "protocol/technical.spec.js",
+          "line": 14,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Measured latency is applied to compensation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ff7fae4019a9a829ddeb-61412a3f3a0216ac8fe6",
+              "file": "protocol/technical.spec.js",
+              "line": 15,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Technical - Multi-Session Isolation (4.3)",
+          "file": "protocol/technical.spec.js",
+          "line": 21,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Multiple sessions with different channels are isolated",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ff7fae4019a9a829ddeb-341871383aed7c6c742d",
+              "file": "protocol/technical.spec.js",
+              "line": 22,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "protocol/ux.spec.js",
+      "file": "protocol/ux.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "UX - Response Time (3.1)",
+          "file": "protocol/ux.spec.js",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Start Sync button responds within threshold",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ccdb90b49bc9428ac8e5-90ade1c78b0ff7460692",
+              "file": "protocol/ux.spec.js",
+              "line": 7,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UX - Playback Stability (3.2)",
+          "file": "protocol/ux.spec.js",
+          "line": 13,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Audio playback is smooth without jumps",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ccdb90b49bc9428ac8e5-795ddeed5f67b8e76771",
+              "file": "protocol/ux.spec.js",
+              "line": 14,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "qa.spec.js",
+      "file": "qa.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "GitHub Pages Deployment",
+          "file": "qa.spec.js",
+          "line": 20,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Page loads successfully",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-ef997f28af9d176833ed",
+              "file": "qa.spec.js",
+              "line": 29,
+              "column": 3
+            },
+            {
+              "title": "Demo section is visible",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-057e6e42532e00acd78b",
+              "file": "qa.spec.js",
+              "line": 38,
+              "column": 3
+            },
+            {
+              "title": "Demo panels are present",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-5e68ff6f1351c36577e0",
+              "file": "qa.spec.js",
+              "line": 46,
+              "column": 3
+            },
+            {
+              "title": "Audio players are present",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-4c2c49ecaa7525a0017a",
+              "file": "qa.spec.js",
+              "line": 58,
+              "column": 3
+            },
+            {
+              "title": "Control buttons are present",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-ba2385d9f329b3f776b0",
+              "file": "qa.spec.js",
+              "line": 70,
+              "column": 3
+            },
+            {
+              "title": "Feature cards are visible",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-ad4a05d050bd1d1e765e",
+              "file": "qa.spec.js",
+              "line": 81,
+              "column": 3
+            },
+            {
+              "title": "Usage section is present",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-b023647cdb2b1e31bbb9",
+              "file": "qa.spec.js",
+              "line": 98,
+              "column": 3
+            },
+            {
+              "title": "Footer is present",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-043f15b82c031f00e043",
+              "file": "qa.spec.js",
+              "line": 107,
+              "column": 3
+            },
+            {
+              "title": "QR code is generated",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-8d3792f55feb421e5ba3",
+              "file": "qa.spec.js",
+              "line": 115,
+              "column": 3
+            },
+            {
+              "title": "Responsive design - mobile view",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-0ce734840de8bc2f8f46",
+              "file": "qa.spec.js",
+              "line": 121,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Library Functionality",
+          "file": "qa.spec.js",
+          "line": 141,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Library loads from CDN",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-494ed6b4d9c5920f203e",
+              "file": "qa.spec.js",
+              "line": 142,
+              "column": 3
+            },
+            {
+              "title": "Library can be instantiated",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-42aee4b721e56e850b89",
+              "file": "qa.spec.js",
+              "line": 158,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Local Server Tests",
+          "file": "qa.spec.js",
+          "line": 188,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Local server responds",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-6435cc54c1897c71d6d9",
+              "file": "qa.spec.js",
+              "line": 192,
+              "column": 3
+            },
+            {
+              "title": "Local server serves example page",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-14364ef445d2dfba7b1a",
+              "file": "qa.spec.js",
+              "line": 197,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Accessibility",
+          "file": "qa.spec.js",
+          "line": 206,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Page has proper heading structure",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-638baaa72aa2fb234c5a",
+              "file": "qa.spec.js",
+              "line": 214,
+              "column": 3
+            },
+            {
+              "title": "Buttons have accessible labels",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-85a32aeb0d46d282e0c4",
+              "file": "qa.spec.js",
+              "line": 222,
+              "column": 3
+            },
+            {
+              "title": "Images have alt text",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-3939cab3fbacea628339",
+              "file": "qa.spec.js",
+              "line": 233,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Performance",
+          "file": "qa.spec.js",
+          "line": 248,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Page loads within acceptable time",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-84525904192eb59b1996",
+              "file": "qa.spec.js",
+              "line": 252,
+              "column": 3
+            },
+            {
+              "title": "Audio file is preloaded",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-93060b0785ee83c899ce",
+              "file": "qa.spec.js",
+              "line": 261,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Error Handling",
+          "file": "qa.spec.js",
+          "line": 273,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Handles WebSocket connection errors gracefully",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-377360e1b9ed85cb2449",
+              "file": "qa.spec.js",
+              "line": 281,
+              "column": 3
+            },
+            {
+              "title": "Shows loading state initially",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be407dec22d50830b7a0-c699b7bff56ba9709f09",
+              "file": "qa.spec.js",
+              "line": 298,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-07-27T13:55:29.915Z",
+    "duration": 89.0390000000001,
+    "expected": 0,
+    "skipped": 65,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

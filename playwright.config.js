@@ -4,6 +4,12 @@ const { devices } = require('@playwright/test');
 const config = {
   // Test directory
   testDir: './tests',
+
+  // The unit suite under tests/unit/ runs on node:test, not Playwright.
+  // Without this, Playwright picks those files up from testDir and fails to
+  // load them.
+  testIgnore: '**/unit/**',
+
   
   // Timeout settings
   timeout: 30000,
