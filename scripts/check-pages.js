@@ -137,7 +137,7 @@ async function runWithRetry() {
   console.log('   1. Check GitHub Actions: https://github.com/arcodange-org/sync-audio-js/actions');
   console.log('   2. Manually enable GitHub Pages in repository settings');
   console.log('   3. Wait a few minutes for DNS propagation');
-  console.log(`\n🔗 GitHub Pages settings: https://github.com/arcodange-org/sync-audio-js/settings/pages`);
+  console.log('\n🔗 GitHub Pages settings: https://github.com/arcodange-org/sync-audio-js/settings/pages');
 }
 
 runWithRetry().catch(console.error);

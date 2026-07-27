@@ -4,6 +4,12 @@ const { devices } = require('@playwright/test');
 const config = {
   // Test directory
   testDir: './tests',
+
+  // The unit suite under tests/unit/ runs on node:test, not Playwright.
+  // Without this, Playwright picks those files up from testDir and fails to
+  // load them.
+  testIgnore: '**/unit/**',
+
   
   // Timeout settings
   timeout: 30000,
@@ -26,8 +32,10 @@ const config = {
   
   // Use configuration
   use: {
-    // Base URL for tests
-    baseURL: 'https://arcodange-org.github.io/sync-audio-js/',
+    // Defaults to the deployed site, so the suite tests production unless
+    // told otherwise. Point it at http://localhost:8080 (npm start) to
+    // exercise local changes instead.
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'https://arcodange-org.github.io/sync-audio-js/',
     
     // Browser configuration
     trace: 'on-first-retry',

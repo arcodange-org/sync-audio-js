@@ -17,7 +17,7 @@
  *   - GitHub Pages deployed
  */
 
-const { execSync, spawn, exec } = require('child_process');
+const { execSync, exec } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { promisify } = require('util');
@@ -166,7 +166,7 @@ function updateReadme() {
   console.log('📝 Updating README with demo assets...');
   
   try {
-    let readme = fs.readFileSync(README_PATH, 'utf8');
+    const readme = fs.readFileSync(README_PATH, 'utf8');
     
     // Check if demo section already exists
     const hasDemoSection = readme.includes('## Demo') || readme.includes('## 🎥 Demo');
@@ -218,7 +218,7 @@ Try it yourself: [Live Demo](https://arcodange-org.github.io/sync-audio-js/)
     } else {
       // Update existing demo section
       newContent = readme.replace(
-        /## 🎥 Demo[\s\S]*?(?=## |\Z)/,
+        /## 🎥 Demo[\s\S]*?(?=## |$)/,
         `## 🎥 Demo
 
 Check out our live demo to see SyncAudio in action!
@@ -301,16 +301,16 @@ async function main() {
   console.log('\n' + '='.repeat(60));
   console.log('🎉 Demo video generation complete!');
   console.log('='.repeat(60));
-  console.log(`\n📁 Generated files:`);
+  console.log('\n📁 Generated files:');
   console.log(`   - Video (WebM): ${VIDEO_OUTPUT}`);
   console.log(`   - Video (MP4): ${VIDEO_MP4}`);
   console.log(`   - GIF: ${VIDEO_GIF}`);
   console.log(`   - Thumbnail: ${VIDEO_THUMBNAIL}`);
-  console.log(`\n📝 README has been updated with demo assets`);
-  console.log(`\n💡 Next steps:`);
-  console.log(`   1. Commit the changes: git add demo-assets/ README.md`);
-  console.log(`   2. Push to GitHub: git push`);
-  console.log(`   3. The video files will be available in the demo-assets/ folder`);
+  console.log('\n📝 README has been updated with demo assets');
+  console.log('\n💡 Next steps:');
+  console.log('   1. Commit the changes: git add demo-assets/ README.md');
+  console.log('   2. Push to GitHub: git push');
+  console.log('   3. The video files will be available in the demo-assets/ folder');
   console.log('='.repeat(60));
 }
 

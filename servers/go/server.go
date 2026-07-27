@@ -54,8 +54,13 @@ const (
 	MessageTypeRole        = "role"
 	MessageTypeSession     = "session-update"
 	MessageTypeStart       = "start"
+	MessageTypePlay        = "play"
 	MessageTypeStop        = "stop"
 	MessageTypePause       = "pause"
+	MessageTypeSeek        = "seek"
+	MessageTypeSeeking     = "seeking"
+	MessageTypeTimeUpdate  = "timeupdate"
+	MessageTypeTrackChange = "track-change"
 	MessageTypeSetAlias    = "set-alias"
 	MessageTypeSyncPing    = "sync-ping"
 	MessageTypeSyncPong    = "sync-pong"
@@ -90,10 +95,15 @@ type SyncPingMessage struct {
 }
 
 // SyncPongMessage represents a clock sync pong
+// T2 and T3 are the server receive and send instants required by the
+// NTP-style offset computation. This server stamps a single instant, so the
+// two coincide; T4 is retained for backwards compatibility.
 type SyncPongMessage struct {
-	Type     string `json:"type"`
+	Type      string `json:"type"`
 	RequestID string `json:"requestId"`
 	T1        int64  `json:"T1"`
+	T2        int64  `json:"T2"`
+	T3        int64  `json:"T3"`
 	T4        int64  `json:"T4"`
 }
 
@@ -231,20 +241,23 @@ func (s *Server) readMessages(client *Client) {
 
 		switch messageType {
 		case MessageTypeSyncPing:
-			// Handle clock sync ping
-			if client.ID != s.Master {
-				var pingMsg SyncPingMessage
-				if err := json.Unmarshal(message, &pingMsg); err == nil {
-					s.sendJSON(client.Socket, SyncPongMessage{
-						Type:     MessageTypeSyncPong,
-						RequestID: pingMsg.RequestID,
-						T1:        pingMsg.T1,
-						T4:        time.Now().UnixMilli(),
-					})
-				}
+			// The server is the time reference for every client, master
+			// included, so it always answers.
+			var pingMsg SyncPingMessage
+			if err := json.Unmarshal(message, &pingMsg); err == nil {
+				now := time.Now().UnixMilli()
+				s.sendJSON(client.Socket, SyncPongMessage{
+					Type:      MessageTypeSyncPong,
+					RequestID: pingMsg.RequestID,
+					T1:        pingMsg.T1,
+					T2:        now,
+					T3:        now,
+					T4:        now,
+				})
 			}
 
-		case MessageTypeStart, MessageTypeStop, MessageTypePause:
+		case MessageTypeStart, MessageTypePlay, MessageTypeStop, MessageTypePause,
+			MessageTypeSeek, MessageTypeSeeking, MessageTypeTimeUpdate, MessageTypeTrackChange:
 			// Forward control messages from master
 			if client.ID == s.Master {
 				s.broadcastControl(message, client.ID)

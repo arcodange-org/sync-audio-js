@@ -148,7 +148,39 @@ Sent by master to pause playback.
 
 ---
 
-#### 5. Clock Synchronization Ping
+#### 5. Playback Control
+
+Beyond `start`/`stop`/`pause`, the client emits four more control messages.
+They were absent from earlier revisions of this document, so reference
+servers did not relay them and `play()`, seeking and drift correction had no
+effect across devices.
+
+```json
+{ "type": "play",         "clientId": "client-1" }
+{ "type": "seek",         "time": 42.5, "clientId": "client-1" }
+{ "type": "seeking",      "clientId": "client-1" }
+{ "type": "timeupdate",   "time": 42.5, "clientId": "client-1" }
+{ "type": "track-change", "track": "song.mp3", "clientId": "client-1" }
+```
+
+**Fields:**
+- `time`: playback position in **seconds** (fractional) — note that
+  `start.startTime` is an absolute instant in **milliseconds** on the shared
+  clock, a different unit and meaning
+- `track`: URL of the new audio file
+- `clientId`: sender, so a client can ignore its own echo
+
+**Notes:**
+- Only the master may send these; the server drops them from anyone else
+- The server relays them verbatim to every other client
+- `timeupdate` arrives roughly four times a second while playing. A follower
+  must only correct when its drift exceeds a threshold (~150 ms): seeking on
+  every message restarts decoding continuously and stutters audibly
+- `seeking` lets followers suppress drift correction while the master scrubs
+
+---
+
+#### 6. Clock Synchronization Ping
 Sent by any client to measure network latency.
 
 ```json
@@ -165,9 +197,10 @@ Sent by any client to measure network latency.
 - `T1`: Client's timestamp when ping was sent (Unix ms)
 
 **Notes:**
-- Used for clock synchronization between clients
-- Server responds with `sync-pong`
-- Typically sent to non-master clients
+- Used for clock synchronization against the server clock
+- The server responds with `sync-pong`
+- Sent by **every** client, master included: the server is the shared time
+  reference, so the master needs an offset too
 
 ---
 
@@ -181,19 +214,26 @@ Response to `sync-ping` message.
   "type": "sync-pong",
   "requestId": "unique-request-id",
   "T1": 1234567890123,
-  "T4": 1234567890456
+  "T2": 1234567890200,
+  "T3": 1234567890200,
+  "T4": 1234567890200
 }
 ```
 
 **Fields:**
 - `type`: Always `"sync-pong"`
 - `requestId`: The request ID from the original ping
-- `T1`: Original T1 from ping message
-- `T4`: Server's timestamp when pong is sent (Unix ms)
+- `T1`: Echo of `T1` from the ping
+- `T2`: Server timestamp when the ping was received (Unix ms)
+- `T3`: Server timestamp when the pong was sent (Unix ms)
+- `T4`: Deprecated alias of `T3`, kept for older clients
 
 **Notes:**
-- Client uses T1, T4, and its own T2, T3 to calculate clock offset
-- Used for precise audio synchronization
+- A server that stamps a single instant sets `T2 === T3 === T4`
+- The server answers **every** client, master included: it is the shared
+  time reference, so the master needs an offset like anyone else
+- Clients that only understand `T4` still work, since `T4` carries the
+  same instant
 
 ---
 
@@ -201,28 +241,47 @@ Response to `sync-ping` message.
 
 The SyncAudio library uses a modified version of the Network Time Protocol (NTP) for clock synchronization:
 
+SyncAudio uses the standard NTP four-timestamp exchange. Each client
+measures its own offset against the server, which is the single reference
+clock for the session.
+
 ```
-Client A (Master)                    Server                    Client B (Slave)
-    |------ T1 (ping) ---------------->|                          
-    |                               |------ T4 (pong) -------->|
-    |<----- T2 (pong received) -------|                          
-    |                               |<---- T3 (pong sent) ------|
+Client                                   Server
+   |--- sync-ping  (stamps T1) ------------->|  receives at T2
+   |                                         |  sends at T3
+   |<-- sync-pong  (carries T1, T2, T3) -----|
+   |  receives at T4                         |
 ```
 
-**Clock Offset Calculation:**
+**Timestamps:**
+- `T1`: client sends the ping (client clock)
+- `T2`: server receives the ping (server clock)
+- `T3`: server sends the pong (server clock)
+- `T4`: client receives the pong (client clock)
+
+**Clock offset and round-trip time:**
 ```javascript
-// Client B calculates:
-const T2 = Date.now(); // When pong received
-const offset = ((T2 - T1) - (T4 - T3)) / 2;
+const offset       = ((T2 - T1) + (T3 - T4)) / 2;
+const roundTripTime = (T4 - T1) - (T3 - T2);
 ```
 
-Where:
-- T1: Client A sends ping
-- T2: Client B receives pong
-- T3: Server sends pong (T4 in message)
-- T4: Server receives ping
+`offset` is how far the server clock leads the client clock. A client
+converts to shared time with `Date.now() + offset`.
 
-**Note:** The actual implementation may vary slightly based on the library version.
+Both terms are required, and both server timestamps must come from the
+server. Substituting the client's receive instant for `T2` yields
+`3·rtt/4 - offset/2`, which mixes round-trip delay with a halved and
+sign-inverted offset: with clocks in perfect agreement and a 300 ms round
+trip it reports 225 ms of offset that does not exist, and a real +120 ms
+offset comes back as -30 ms.
+
+**Robustness:**
+- Reject a sample whose `|offset|` exceeds a sane bound (500 ms by default);
+  it indicates a transport stall, not a real clock difference
+- Keep a small window of recent samples and use their **median**, so one
+  delayed round trip cannot jerk playback
+- The derivation assumes a symmetric path; an asymmetric route biases the
+  offset by about half the asymmetry
 
 ---
 
@@ -245,7 +304,9 @@ Where:
 ### Server Requirements
 1. Maintain list of connected clients
 2. Track which client is master
-3. Broadcast messages from master to all slaves
+3. Relay these master-only messages verbatim to all other clients:
+   `start`, `play`, `pause`, `stop`, `seek`, `seeking`, `timeupdate`,
+   `track-change`
 4. Handle client disconnections gracefully
 5. Reassign master when current master disconnects
 6. Support clock synchronization (ping/pong)
@@ -304,10 +365,11 @@ The protocol can be extended with additional message types:
 
 ### Proposed Extensions
 - `"volume"`: Set volume level
-- `"seek"`: Seek to specific position
-- `"track-change"`: Change audio track
 - `"latency-report"`: Report measured latency
 - `"ping"`: Keepalive message
+
+(`seek` and `track-change` were listed here previously; they are part of the
+protocol proper and are specified under Playback Control above.)
 
 Example:
 ```json

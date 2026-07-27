@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Emit .d.ts from the JSDoc annotations. package.json used to advertise
+    // dist/index.d.ts while no build step ever produced it, so TypeScript
+    // consumers hit a missing-declaration error.
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "checkJs": false,
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "include": ["src/**/*.js", "src/**/*.d.ts"]
+}

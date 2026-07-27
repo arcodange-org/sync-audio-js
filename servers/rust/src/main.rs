@@ -28,8 +28,13 @@ use warp::{Filter, Rejection, Reply};
 const MESSAGE_TYPE_ROLE: &str = "role";
 const MESSAGE_TYPE_SESSION_UPDATE: &str = "session-update";
 const MESSAGE_TYPE_START: &str = "start";
+const MESSAGE_TYPE_PLAY: &str = "play";
 const MESSAGE_TYPE_STOP: &str = "stop";
 const MESSAGE_TYPE_PAUSE: &str = "pause";
+const MESSAGE_TYPE_SEEK: &str = "seek";
+const MESSAGE_TYPE_SEEKING: &str = "seeking";
+const MESSAGE_TYPE_TIMEUPDATE: &str = "timeupdate";
+const MESSAGE_TYPE_TRACK_CHANGE: &str = "track-change";
 const MESSAGE_TYPE_SET_ALIAS: &str = "set-alias";
 const MESSAGE_TYPE_SYNC_PING: &str = "sync-ping";
 const MESSAGE_TYPE_SYNC_PONG: &str = "sync-pong";
@@ -44,6 +49,7 @@ struct ClientState {
 
 // Session info for broadcast
 #[derive(Debug, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
 struct SessionInfo {
     client_id: String,
     role: String,
@@ -60,6 +66,7 @@ struct SessionUpdateMessage {
 
 // Role message
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 struct RoleMessage {
     r#type: String,
     role: String,
@@ -67,11 +74,21 @@ struct RoleMessage {
 }
 
 // Sync pong message
+// T2 and T3 are the server receive and send instants required by the
+// NTP-style offset computation. This server stamps a single instant, so the
+// two coincide; T4 is retained for backwards compatibility.
 #[derive(Debug, Serialize)]
 struct SyncPongMessage {
     r#type: String,
+    #[serde(rename = "requestId")]
     request_id: String,
+    #[serde(rename = "T1")]
     t1: i64,
+    #[serde(rename = "T2")]
+    t2: i64,
+    #[serde(rename = "T3")]
+    t3: i64,
+    #[serde(rename = "T4")]
     t4: i64,
 }
 
@@ -84,6 +101,7 @@ struct SetAliasMessage {
 
 // Control message
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct ControlMessage {
     r#type: String,
     start_time: Option<i64>,
@@ -93,7 +111,9 @@ struct ControlMessage {
 #[derive(Debug, Deserialize)]
 struct SyncPingMessage {
     r#type: String,
+    #[serde(rename = "requestId")]
     request_id: String,
+    #[serde(rename = "T1")]
     t1: i64,
 }
 
@@ -250,26 +270,30 @@ async fn handle_websocket(
                             
                             match message_type {
                                 MESSAGE_TYPE_SYNC_PING => {
-                                    // Handle clock sync ping
-                                    {
-                                        let master = state.master.read().unwrap();
-                                        if let Some(master_id) = &*master {
-                                            if &client_id != master_id {
-                                                if let Ok(ping_msg) = serde_json::from_str::<SyncPingMessage>(text) {
-                                                    let pong_msg = SyncPongMessage {
-                                                        r#type: MESSAGE_TYPE_SYNC_PONG.to_string(),
-                                                        request_id: ping_msg.request_id,
-                                                        t1: ping_msg.t1,
-                                                        t4: Utc::now().timestamp_millis(),
-                                                    };
-                                                    let json = serde_json::to_string(&pong_msg).unwrap();
-                                                    let _ = ws_sender.send(Ok(Message::text(json))).await;
-                                                }
-                                            }
-                                        }
+                                    // The server is the time reference for every
+                                    // client, master included, so it always answers.
+                                    if let Ok(ping_msg) = serde_json::from_str::<SyncPingMessage>(text) {
+                                        let now = Utc::now().timestamp_millis();
+                                        let pong_msg = SyncPongMessage {
+                                            r#type: MESSAGE_TYPE_SYNC_PONG.to_string(),
+                                            request_id: ping_msg.request_id,
+                                            t1: ping_msg.t1,
+                                            t2: now,
+                                            t3: now,
+                                            t4: now,
+                                        };
+                                        let json = serde_json::to_string(&pong_msg).unwrap();
+                                        let _ = ws_sender.send(Ok(Message::text(json))).await;
                                     }
                                 }
-                                MESSAGE_TYPE_START | MESSAGE_TYPE_STOP | MESSAGE_TYPE_PAUSE => {
+                                MESSAGE_TYPE_START
+                                | MESSAGE_TYPE_PLAY
+                                | MESSAGE_TYPE_STOP
+                                | MESSAGE_TYPE_PAUSE
+                                | MESSAGE_TYPE_SEEK
+                                | MESSAGE_TYPE_SEEKING
+                                | MESSAGE_TYPE_TIMEUPDATE
+                                | MESSAGE_TYPE_TRACK_CHANGE => {
                                     // Forward control messages
                                     state.broadcast_control(text, &client_id);
                                 }

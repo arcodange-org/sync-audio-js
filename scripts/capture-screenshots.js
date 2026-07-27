@@ -58,7 +58,7 @@ console.log('🎯 Capturing screenshots...\n');
 
 try {
   // Run Playwright screenshot test
-  execSync(`npx playwright test tests/demo-video.spec.js --headed --project=chromium`, {
+  execSync('npx playwright test tests/demo-video.spec.js --headed --project=chromium', {
     cwd: PROJECT_ROOT,
     stdio: 'inherit'
   });
@@ -73,7 +73,7 @@ try {
   
   // Update README
   console.log('\n📝 Updating README with screenshots...');
-  let readme = fs.readFileSync(README_PATH, 'utf8');
+  const readme = fs.readFileSync(README_PATH, 'utf8');
   
   // Add screenshots section
   const screenshotsSection = `

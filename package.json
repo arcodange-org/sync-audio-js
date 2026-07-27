@@ -6,26 +6,19 @@
   "module": "dist/index.esm.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "rollup -c",
+    "build": "rollup -c && npm run build:types",
     "build:prod": "npm run build",
-    "test": "npx playwright test",
-    "test:ui": "npx playwright test --ui",
-    "test:headed": "npx playwright test --headed",
-    "test:debug": "npx playwright test --debug",
-    "test:demo": "npx playwright test tests/demo-video.spec.js --headed",
-    "lint": "eslint src/**/*.js --no-eslintrc --parser-options=ecmaVersion:2020,sourceType:module",
+    "check": "npm run lint && npm run typecheck && npm run test:unit",
+    "lint": "eslint src/ server.js scripts/ servers/js/",
+    "lint:fix": "eslint src/ server.js scripts/ servers/js/ --fix",
     "typecheck": "tsc --noEmit",
-    "prepare": "npm run build",
-    "start": "node server.js",
-    "dev": "node server.js",
-    "serve": "npx serve .",
-    "deploy:pages": "npm run build && mkdir -p _site && cp -r docs/* _site/ && cp -r dist/* _site/ && cp -r example/* _site/ && cp package.json _site/ && cp README.md _site/ && cp LICENSE _site/ && cp CHANGELOG.md _site/",
-    "predeploy": "npm run build",
-    "qa": "npm run build && npm test",
-    "demo:video": "node scripts/generate-demo-video.js",
-    "demo:gif": "node scripts/record-gif.js",
-    "demo:screenshots": "node scripts/capture-screenshots.js",
-    "demo:check": "node scripts/check-pages.js",
+    "test": "npm run test:unit",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:debug": "playwright test --debug",
+    "test:demo": "npx playwright test tests/demo-video.spec.js --headed",
     "test:example": "npx playwright test tests/example.spec.js",
     "test:example:headed": "npx playwright test tests/example.spec.js --headed",
     "test:server": "python tests/test_server.py",
@@ -36,7 +29,19 @@
     "test:protocol:technical": "npx playwright test tests/protocol/technical.spec.js",
     "test:protocol:reproducibility": "npx playwright test tests/protocol/reproducibility.spec.js",
     "protocol:report": "node tests/protocol/scripts/generate-report.js",
-    "protocol:certify": "npm run test:protocol && npm run protocol:report"
+    "protocol:certify": "npm run test:protocol && npm run protocol:report",
+    "qa": "npm run check && npm run build",
+    "prepare": "npm run build",
+    "start": "node server.js",
+    "dev": "node server.js",
+    "serve": "npx serve .",
+    "deploy:pages": "npm run build && mkdir -p _site && cp -r docs/* _site/ && cp -r dist/* _site/ && cp -r example/* _site/ && cp package.json _site/ && cp README.md _site/ && cp LICENSE _site/ && cp CHANGELOG.md _site/",
+    "predeploy": "npm run build",
+    "demo:video": "node scripts/generate-demo-video.js",
+    "demo:gif": "node scripts/record-gif.js",
+    "demo:screenshots": "node scripts/capture-screenshots.js",
+    "demo:check": "node scripts/check-pages.js",
+    "build:types": "tsc -p tsconfig.build.json"
   },
   "keywords": [
     "audio",
@@ -76,5 +81,9 @@
   ],
   "dependencies": {
     "ws": "^8.21.1"
-  }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false
 }

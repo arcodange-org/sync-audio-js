@@ -26,7 +26,6 @@ if (!fs.existsSync(ASSETS_DIR)) {
 }
 
 const GIF_PATH = path.join(ASSETS_DIR, 'sync-audio-demo.gif');
-const VIDEO_PATH = path.join(ASSETS_DIR, 'sync-audio-demo.webm');
 
 console.log('🎬 Recording GIF demo of SyncAudio...\n');
 
@@ -34,7 +33,7 @@ try {
   console.log('1️⃣ Recording video with Playwright...');
   
   // Record a short video (10 seconds)
-  execSync(`npx playwright test tests/demo-video.spec.js --headed --video=on --timeout=15000`, {
+  execSync('npx playwright test tests/demo-video.spec.js --headed --video=on --timeout=15000', {
     cwd: PROJECT_ROOT,
     stdio: 'inherit'
   });
@@ -70,7 +69,7 @@ try {
   
   // Update README
   console.log('3️⃣ Updating README...');
-  let readme = fs.readFileSync(README_PATH, 'utf8');
+  const readme = fs.readFileSync(README_PATH, 'utf8');
   
   // Check if demo section exists
   const hasDemo = readme.includes('## Demo') || readme.includes('## 🎥 Demo');
@@ -111,7 +110,7 @@ Try SyncAudio live or watch our demo!
     } else {
       // Update existing demo section
       newReadme = readme.replace(
-        /## 🎥 Demo[\s\S]*?(?=\n## |\n\*\*\*|\Z)/,
+        /## 🎥 Demo[\s\S]*?(?=\n## |\n\*\*\*|$)/,
         `## 🎥 Demo
 
 Try SyncAudio live or watch our demo!
@@ -135,12 +134,12 @@ Try SyncAudio live or watch our demo!
   console.log('🎉 Demo GIF created successfully!');
   console.log('='.repeat(60));
   console.log(`\n📁 GIF saved to: ${GIF_PATH}`);
-  console.log(`📄 README updated with GIF reference`);
-  console.log(`\n💡 Next steps:`);
+  console.log('📄 README updated with GIF reference');
+  console.log('\n💡 Next steps:');
   console.log(`   1. Review the GIF: ${GIF_PATH}`);
-  console.log(`   2. Commit changes: git add docs/assets/ README.md`);
-  console.log(`   3. Push to GitHub: git push`);
-  console.log(`   4. The GIF will appear in your README!`);
+  console.log('   2. Commit changes: git add docs/assets/ README.md');
+  console.log('   3. Push to GitHub: git push');
+  console.log('   4. The GIF will appear in your README!');
   console.log('='.repeat(60));
   
 } catch (error) {

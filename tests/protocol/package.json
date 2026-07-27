@@ -2,7 +2,6 @@
   "name": "sync-audio-protocol-tests",
   "version": "1.0.0",
   "description": "QA Protocol Tests for SyncAudio Library",
-  "type": "module",
   "scripts": {
     "test": "playwright test",
     "test:functional": "playwright test functional.spec.js",
