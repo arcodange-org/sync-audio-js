@@ -354,7 +354,8 @@
         <section class="demo-section">
             <h2>🎯 Live Demo</h2>
             <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;">
-                Open this page on two different devices or browser tabs to test synchronization.
+                Two SyncAudio clients running side by side on this page, kept in step over a
+                BroadcastChannel. No server involved &mdash; this is the library itself, not a mock.
             </p>
 
             <div class="demo-grid">
@@ -430,16 +431,39 @@
             <div class="instructions">
                 <h4>📋 How to Test:</h4>
                 <ol>
-                    <li>Open this page on <strong>two different devices</strong> or browser tabs.</li>
-                    <li>One device will automatically become the <strong>Master</strong> (can control playback).</li>
-                    <li>The other will be a <strong>Slave</strong> (synchronizes with master).</li>
-                    <li>On the Master device, click <strong>"Start Sync"</strong> to begin synchronized playback.</li>
-                    <li>Both devices should play the audio in perfect sync!</li>
+                    <li><strong>Device 1</strong> holds the <strong>Master</strong> role and drives playback.</li>
+                    <li><strong>Device 2</strong> is a <strong>Slave</strong>: its controls stay disabled, as the protocol requires.</li>
+                    <li>Click <strong>"Start Sync"</strong> on Device 1.</li>
+                    <li>Both players start together, scheduled on a shared clock.</li>
                 </ol>
             </div>
 
+            <div class="instructions">
+                <h4>🔍 Go further:</h4>
+                <ul>
+                    <li>
+                        <a href="example/index.html" style="color: var(--primary);">Full demo</a>
+                        &mdash; session list, track switching, audio output device selection.
+                    </li>
+                    <li>
+                        <a href="example/simple.html" style="color: var(--primary);">Minimal example</a>
+                        &mdash; the smallest amount of code that synchronizes two clients.
+                    </li>
+                    <li>
+                        <a href="example/bluetooth.html" style="color: var(--primary);">Bluetooth devices</a>
+                        &mdash; output routing and per-device latency compensation.
+                    </li>
+                </ul>
+                <p style="margin-top: 15px; color: var(--text-muted);">
+                    BroadcastChannel only reaches tabs in the same browser. Synchronizing across
+                    <strong>separate devices</strong> needs a sync server &mdash; reference
+                    implementations in Node, Python, Go and Rust live in
+                    <a href="https://github.com/arcodange-org/sync-audio-js/tree/main/servers" style="color: var(--primary);">servers/</a>.
+                </p>
+            </div>
+
             <div class="qr-code">
-                <p style="margin-bottom: 15px; color: var(--text-muted);">Scan to open on another device:</p>
+                <p style="margin-bottom: 15px; color: var(--text-muted);">Scan to open this page on another device:</p>
                 <img id="qrCode" src="" alt="QR Code to this page">
             </div>
         </section>
