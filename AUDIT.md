@@ -131,7 +131,46 @@ constructeur tout en conservant le reste de l'API
 Les quatre voies de consommation sont vérifiées : global navigateur,
 `require()`, `import` nommé, et typage TypeScript.
 
-### 1.6 Le message `play` n'était relayé par aucun serveur
+### 1.6 La page d'accueil du site n'utilisait pas la bibliothèque
+
+Constat postérieur au premier lot, après un signalement : la vitrine
+(`docs/index.html`, racine du site Pages) est un fichier distinct de
+`example/`, et le correctif UMD ne la touchait pas.
+
+Vérifié :
+
+- Elle ne contient **aucune balise `<script src>`** réelle — l'unique
+  occurrence est du HTML échappé dans un bloc de documentation. Elle ne
+  chargeait donc jamais le bundle : `window.SyncAudio` valait `undefined`.
+- Elle embarquait sa **propre réimplémentation** inline, `class DemoSyncAudio`
+  (~300 lignes), qui n'avait aucun lien avec le code du projet. La vitrine ne
+  démontrait pas la bibliothèque : elle la contredisait.
+- Elle pointait en dur sur `wss://sync-audio-demo.onrender.com`. Le repli
+  `|| ws://${hostname}:8080` était **du code mort** : une chaîne non vide est
+  toujours truthy, donc la partie droite n'était jamais évaluée.
+- Les erreurs de connexion n'allaient que dans `console.error` : **rien n'était
+  affiché**. Service tiers endormi = page inerte, sans message.
+- **Aucun lien vers `example/`** : la démo fonctionnelle était inatteignable
+  depuis le site.
+
+**Corrigé** : la démo utilise désormais la vraie bibliothèque en mode
+`broadcast`. Les deux panneaux sont deux instances `SyncAudio` qui dialoguent
+par `BroadcastChannel` — **aucun serveur n'est nécessaire**, ce qui supprime
+la dépendance au tiers. Le rôle est déterministe (panneau 1 maître, panneau 2
+suiveur), les contrôles du suiveur sont désactivés, l'élément `<audio>` de la
+page est remplacé par celui que la bibliothèque pilote réellement, et toute
+erreur s'affiche dans le badge de statut.
+
+Vérifié dans un navigateur sur une reproduction exacte du build Pages : clic
+sur « Start Sync » du panneau 1 → les deux panneaux lisent, **écart de
+position 0,000 s**, aucune erreur JS.
+
+En corollaire, `AudioPlayer` transmettait l'évènement `error` du DOM tel quel,
+dont `message` est `undefined` : tout échec média se lisait « unknown error ».
+Il émet désormais une `MediaPlaybackError` avec un message exploitable, le
+code `MediaError` et l'évènement d'origine.
+
+### 1.7 Le message `play` n'était relayé par aucun serveur
 
 `SyncAudio.play()` envoyait `{type: 'play'}`. Les quatre serveurs de référence
 ne relayaient que `start`, `stop` et `pause`. Le message arrivait au serveur et

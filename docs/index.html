@@ -354,7 +354,8 @@
         <section class="demo-section">
             <h2>🎯 Live Demo</h2>
             <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;">
-                Open this page on two different devices or browser tabs to test synchronization.
+                Two SyncAudio clients running side by side on this page, kept in step over a
+                BroadcastChannel. No server involved &mdash; this is the library itself, not a mock.
             </p>
 
             <div class="demo-grid">
@@ -430,16 +431,39 @@
             <div class="instructions">
                 <h4>📋 How to Test:</h4>
                 <ol>
-                    <li>Open this page on <strong>two different devices</strong> or browser tabs.</li>
-                    <li>One device will automatically become the <strong>Master</strong> (can control playback).</li>
-                    <li>The other will be a <strong>Slave</strong> (synchronizes with master).</li>
-                    <li>On the Master device, click <strong>"Start Sync"</strong> to begin synchronized playback.</li>
-                    <li>Both devices should play the audio in perfect sync!</li>
+                    <li><strong>Device 1</strong> holds the <strong>Master</strong> role and drives playback.</li>
+                    <li><strong>Device 2</strong> is a <strong>Slave</strong>: its controls stay disabled, as the protocol requires.</li>
+                    <li>Click <strong>"Start Sync"</strong> on Device 1.</li>
+                    <li>Both players start together, scheduled on a shared clock.</li>
                 </ol>
             </div>
 
+            <div class="instructions">
+                <h4>🔍 Go further:</h4>
+                <ul>
+                    <li>
+                        <a href="example/index.html" style="color: var(--primary);">Full demo</a>
+                        &mdash; session list, track switching, audio output device selection.
+                    </li>
+                    <li>
+                        <a href="example/simple.html" style="color: var(--primary);">Minimal example</a>
+                        &mdash; the smallest amount of code that synchronizes two clients.
+                    </li>
+                    <li>
+                        <a href="example/bluetooth.html" style="color: var(--primary);">Bluetooth devices</a>
+                        &mdash; output routing and per-device latency compensation.
+                    </li>
+                </ul>
+                <p style="margin-top: 15px; color: var(--text-muted);">
+                    BroadcastChannel only reaches tabs in the same browser. Synchronizing across
+                    <strong>separate devices</strong> needs a sync server &mdash; reference
+                    implementations in Node, Python, Go and Rust live in
+                    <a href="https://github.com/arcodange-org/sync-audio-js/tree/main/servers" style="color: var(--primary);">servers/</a>.
+                </p>
+            </div>
+
             <div class="qr-code">
-                <p style="margin-bottom: 15px; color: var(--text-muted);">Scan to open on another device:</p>
+                <p style="margin-bottom: 15px; color: var(--text-muted);">Scan to open this page on another device:</p>
                 <img id="qrCode" src="" alt="QR Code to this page">
             </div>
         </section>
@@ -473,310 +497,196 @@ audioSync.on('bluetooth-latency', ({ latency }) => {
     <footer>
         <p>© 2026 SyncAudio | <a href="https://github.com/arcodange-org/sync-audio-js">GitHub Repository</a> | MIT License</p>
     </footer>
+    <!--
+        The demo below drives the real SyncAudio library, not a stand-in.
 
+        It runs in `broadcast` mode: the two panels are two SyncAudio
+        instances talking over a BroadcastChannel, so the page needs no
+        server at all. A previous version reimplemented a `DemoSyncAudio`
+        class inline and pointed it at a hardcoded third-party WebSocket
+        host; when that host stopped answering the page silently did
+        nothing, and it never exercised the library it advertises.
+    -->
+    <script src="dist/index.js"></script>
     <script type="module">
-        // Generate QR code for the current page
+        // The UMD bundle exposes the class itself as the global.
+        const SyncAudio = window.SyncAudio;
+
+        const AUDIO_FILE = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+        const CHANNEL = 'sync-audio-landing-demo';
+
+        /** Show a QR code to the current page, hiding it if the generator is unreachable. */
         function generateQRCode() {
-            const url = window.location.href;
-            const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}&bgcolor=1e293b&color=6366f1`;
-            document.getElementById('qrCode').src = qrCodeUrl;
+            const img = document.getElementById('qrCode');
+            if (!img) return;
+            img.addEventListener('error', () => { img.style.display = 'none'; }, { once: true });
+            const url = encodeURIComponent(window.location.href);
+            img.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${url}&bgcolor=1e293b&color=6366f1`;
         }
 
-        // Initialize both clients
-        const audioFile = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
-        
-        // Client 1 configuration
-        const client1 = {
-            id: 'client1',
-            websocketUrl: 'wss://sync-audio-demo.onrender.com' || `ws://${window.location.hostname}:8080`,
-            audioFile: audioFile
-        };
+        /** Binds one SyncAudio instance to one demo panel. */
+        class DemoPanel {
+            constructor(index, options) {
+                this.index = index;
+                this.options = options;
+                this.sync = null;
+                this.el = {
+                    status: document.getElementById(`status${index}`),
+                    start: document.getElementById(`startBtn${index}`),
+                    pause: document.getElementById(`pauseBtn${index}`),
+                    stop: document.getElementById(`stopBtn${index}`),
+                    audio: document.getElementById(`audioPlayer${index}`),
+                    latency: document.getElementById(`bluetoothLatency${index}`),
+                    offset: document.getElementById(`clockOffset${index}`),
+                    role: document.getElementById(`role${index}`),
+                    clientId: document.getElementById(`clientId${index}`)
+                };
+            }
 
-        // Client 2 configuration (different WebSocket endpoint for demo purposes)
-        // In production, both would connect to the same server
-        const client2 = {
-            id: 'client2',
-            websocketUrl: 'wss://sync-audio-demo.onrender.com' || `ws://${window.location.hostname}:8080`,
-            audioFile: audioFile
-        };
+            setStatus(text, kind) {
+                if (!this.el.status) return;
+                this.el.status.className = `status-badge status-${kind}`;
+                this.el.status.textContent = text;
+            }
 
-        // Store audio file in localStorage for sharing between tabs
-        localStorage.setItem('syncAudio:demoFile', audioFile);
+            /** Only the master drives playback; a follower keeps its controls disabled. */
+            setControlsEnabled(enabled) {
+                ['start', 'pause', 'stop'].forEach((key) => {
+                    if (this.el[key]) this.el[key].disabled = !enabled;
+                });
+            }
 
-        // Function to create a WebSocket connection
-        function createWebSocket(url, clientId) {
-            return new Promise((resolve, reject) => {
+            async start() {
+                this.setControlsEnabled(false);
+
+                this.sync = new SyncAudio({
+                    mode: 'broadcast',
+                    broadcastChannel: CHANNEL,
+                    audioFile: AUDIO_FILE,
+                    // Measuring output latency needs microphone access through
+                    // getUserMedia. A landing page must not raise a permission
+                    // prompt on load, so the estimate stays opt-in.
+                    autoMeasureLatency: false,
+                    ...this.options
+                });
+
+                this.bindEvents();
+
                 try {
-                    const ws = new WebSocket(url);
-                    
-                    ws.addEventListener('open', () => {
-                        console.log(`[${clientId}] WebSocket connected`);
-                        resolve(ws);
-                    });
-
-                    ws.addEventListener('error', (error) => {
-                        console.error(`[${clientId}] WebSocket error:`, error);
-                        reject(error);
-                    });
-
-                    ws.addEventListener('close', () => {
-                        console.log(`[${clientId}] WebSocket disconnected`);
-                    });
-
-                    return ws;
+                    await this.sync.ready;
                 } catch (error) {
-                    console.error(`[${clientId}] Failed to create WebSocket:`, error);
-                    reject(error);
-                }
-            });
-        }
-
-        // Simplified SyncAudio client for demo purposes
-        class DemoSyncAudio {
-            constructor(config) {
-                this.config = config;
-                this.websocket = null;
-                this.isMaster = false;
-                this.clientId = null;
-                this.bluetoothLatency = 0;
-                this.clockOffset = 0;
-                this.audio = null;
-                this.isPlaying = false;
-                this.startTime = 0;
-                this.init();
-            }
-
-            async init() {
-                try {
-                    // Create audio element
-                    this.audio = new Audio(this.config.audioFile);
-                    this.audio.preload = 'auto';
-                    
-                    // Preload audio
-                    await new Promise((resolve) => {
-                        this.audio.addEventListener('canplaythrough', resolve);
-                        this.audio.addEventListener('error', () => {
-                            console.error(`[${this.config.id}] Audio load error`);
-                            resolve();
-                        });
-                        setTimeout(resolve, 5000);
-                    });
-
-                    // Connect WebSocket
-                    await this.connectWebSocket();
-                    
-                    // Measure Bluetooth latency (simulated for demo)
-                    this.bluetoothLatency = Math.floor(Math.random() * 40) + 40; // 40-80ms
-                    
-                    // Update UI
-                    this.updateUI();
-
-                } catch (error) {
-                    console.error(`[${this.config.id}] Init error:`, error);
-                }
-            }
-
-            async connectWebSocket() {
-                try {
-                    this.websocket = await createWebSocket(this.config.websocketUrl, this.config.id);
-                    
-                    this.websocket.addEventListener('message', (event) => {
-                        const data = JSON.parse(event.data);
-                        console.log(`[${this.config.id}] Received:`, data);
-                        
-                        if (data.type === 'role') {
-                            this.isMaster = data.role === 'master';
-                            this.clientId = data.clientId;
-                            this.updateUI();
-                        } else if (data.type === 'start') {
-                            this.handleStart(data);
-                        } else if (data.type === 'stop') {
-                            this.handleStop();
-                        } else if (data.type === 'pause') {
-                            this.handlePause();
-                        } else if (data.type === 'sync-ping') {
-                            // Slave responds to ping
-                            if (!this.isMaster) {
-                                this.websocket.send(JSON.stringify({
-                                    type: 'sync-pong',
-                                    requestId: data.requestId,
-                                    T1: data.T1,
-                                    T4: Date.now()
-                                }));
-                            }
-                        } else if (data.type === 'sync-pong') {
-                            // Master calculates offset
-                            if (this.isMaster) {
-                                const T2 = Date.now();
-                                this.clockOffset = ((T2 - data.T1) + (T2 - data.T4)) / 2;
-                                this.updateUI();
-                            }
-                        } else if (data.type === 'sync-offset') {
-                            this.clockOffset = data.offset;
-                            this.updateUI();
-                        }
-                    });
-
-                    // Send ping periodically for clock sync
-                    setInterval(() => {
-                        if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
-                            if (this.isMaster) {
-                                this.websocket.send(JSON.stringify({
-                                    type: 'sync-ping',
-                                    requestId: `ping-${Date.now()}`,
-                                    T1: Date.now()
-                                }));
-                            }
-                        }
-                    }, 5000);
-
-                } catch (error) {
-                    console.error(`[${this.config.id}] WebSocket connection error:`, error);
-                    // Retry after 3 seconds
-                    setTimeout(() => this.connectWebSocket(), 3000);
-                }
-            }
-
-            handleStart(data) {
-                if (this.isPlaying) return;
-                
-                const startTime = data.startTime || Date.now();
-                const latencyCompensation = this.bluetoothLatency + 80; // Additional network latency
-                const localStartTime = startTime - Date.now() - latencyCompensation;
-                
-                if (localStartTime <= 0) {
-                    this.playAudio();
-                } else {
-                    setTimeout(() => this.playAudio(), localStartTime);
-                }
-            }
-
-            handleStop() {
-                if (this.audio) {
-                    this.audio.pause();
-                    this.audio.currentTime = 0;
-                    this.isPlaying = false;
-                    this.updateUI();
-                }
-            }
-
-            handlePause() {
-                if (this.audio) {
-                    this.audio.pause();
-                    this.isPlaying = false;
-                    this.updateUI();
-                }
-            }
-
-            playAudio() {
-                if (this.audio) {
-                    this.audio.currentTime = 0;
-                    this.audio.play().then(() => {
-                        this.isPlaying = true;
-                        this.updateUI();
-                    }).catch(error => {
-                        console.error(`[${this.config.id}] Play error:`, error);
-                    });
-                }
-            }
-
-            startSync() {
-                if (!this.isMaster) {
-                    console.warn(`[${this.config.id}] Only master can start sync`);
+                    // The previous demo only reached console.error here, so a
+                    // failure looked exactly like a page that had not loaded.
+                    this.setStatus(`Failed: ${error.message}`, 'connecting');
                     return;
                 }
-                
-                const syncedStartTime = Date.now() + 1000; // Start in 1 second
-                
-                if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
-                    this.websocket.send(JSON.stringify({
-                        type: 'start',
-                        startTime: syncedStartTime
-                    }));
-                }
-                
-                // Start locally
-                this.handleStart({ startTime: syncedStartTime });
+
+                this.attachAudioElement();
+                this.el.clientId.textContent = this.sync.getClientId().replace(/^client-/, '').slice(0, 8);
+                this.refreshRole();
+                this.wireButtons();
             }
 
-            stopSync() {
-                if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
-                    this.websocket.send(JSON.stringify({ type: 'stop' }));
-                }
-                this.handleStop();
+            /**
+             * Put the element the library actually plays through into the page.
+             *
+             * SyncAudio builds its own HTMLAudioElement, so the placeholder in
+             * the markup would otherwise sit there inert — native controls that
+             * move nothing.
+             */
+            attachAudioElement() {
+                if (!this.el.audio || !this.sync.audioPlayer) return;
+                const managed = this.sync.audioPlayer.getAudioElement();
+                managed.controls = true;
+                managed.id = this.el.audio.id;
+                managed.className = this.el.audio.className;
+                this.el.audio.replaceWith(managed);
+                this.el.audio = managed;
             }
 
-            pauseSync() {
-                if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
-                    this.websocket.send(JSON.stringify({ type: 'pause' }));
-                }
-                this.handlePause();
+            bindEvents() {
+                const s = this.sync;
+
+                s.on('role', () => this.refreshRole());
+                s.on('session-update', () => this.refreshRole());
+
+                s.on('play', () => this.setStatus(`${this.roleLabel()} · playing`, this.roleKind()));
+                s.on('pause', () => this.setStatus(`${this.roleLabel()} · paused`, this.roleKind()));
+                s.on('stop', () => this.setStatus(`${this.roleLabel()} · stopped`, this.roleKind()));
+
+                s.on('clock-sync', ({ offset }) => {
+                    this.el.offset.textContent = `${Math.round(offset)} ms`;
+                });
+
+                s.on('bluetooth-latency', ({ latency }) => {
+                    this.el.latency.textContent = latency ? `${Math.round(latency)} ms` : '—';
+                });
+
+                s.on('error', (error) => {
+                    const message = error && error.message ? error.message : 'unknown error';
+                    this.setStatus(`Error: ${message}`, 'connecting');
+                });
             }
 
-            updateUI() {
-                const prefix = this.config.id;
-                const statusEl = document.getElementById(`status${prefix[prefix.length - 1]}`);
-                const roleEl = document.getElementById(`role${prefix[prefix.length - 1]}`);
-                const bluetoothEl = document.getElementById(`bluetoothLatency${prefix[prefix.length - 1]}`);
-                const clockEl = document.getElementById(`clockOffset${prefix[prefix.length - 1]}`);
-                const clientIdEl = document.getElementById(`clientId${prefix[prefix.length - 1]}`);
-                const startBtn = document.getElementById(`startBtn${prefix[prefix.length - 1]}`);
-                const pauseBtn = document.getElementById(`pauseBtn${prefix[prefix.length - 1]}`);
-                const stopBtn = document.getElementById(`stopBtn${prefix[prefix.length - 1]}`);
+            roleLabel() { return this.sync.isMasterClient() ? 'Master' : 'Follower'; }
+            roleKind() { return this.sync.isMasterClient() ? 'master' : 'slave'; }
 
-                if (statusEl) {
-                    if (this.clientId) {
-                        statusEl.className = this.isMaster ? 'status-badge status-master' : 'status-badge status-slave';
-                        statusEl.textContent = this.isMaster ? 'Master' : 'Slave';
-                    } else {
-                        statusEl.className = 'status-badge status-connecting';
-                        statusEl.innerHTML = 'Connecting<span class="loading-spinner"></span>';
+            refreshRole() {
+                const isMaster = this.sync.isMasterClient();
+                this.el.role.textContent = isMaster ? 'Master' : 'Slave';
+                this.setStatus(`${this.roleLabel()} · ready`, this.roleKind());
+                this.setControlsEnabled(isMaster);
+                // Both panels share one system clock in broadcast mode, so the
+                // offset is zero by construction rather than unmeasured.
+                this.el.offset.textContent = `${Math.round(this.sync.getClockOffset())} ms`;
+                this.el.latency.textContent = this.sync.getBluetoothLatency()
+                    ? `${Math.round(this.sync.getBluetoothLatency())} ms`
+                    : '—';
+            }
+
+            wireButtons() {
+                this.el.start.addEventListener('click', async () => {
+                    try {
+                        await this.sync.startSync();
+                    } catch (error) {
+                        this.setStatus(`Playback blocked: ${error.message}`, 'connecting');
                     }
-                }
-
-                if (roleEl) roleEl.textContent = this.isMaster ? 'Master' : 'Slave';
-                if (bluetoothEl) bluetoothEl.textContent = `${this.bluetoothLatency} ms`;
-                if (clockEl) clockEl.textContent = `${this.clockOffset.toFixed(2)} ms`;
-                if (clientIdEl) clientIdEl.textContent = this.clientId || '-';
-
-                if (startBtn) startBtn.disabled = !this.isMaster;
-                if (pauseBtn) pauseBtn.disabled = false;
-                if (stopBtn) stopBtn.disabled = false;
+                });
+                this.el.pause.addEventListener('click', () => this.sync.pause());
+                this.el.stop.addEventListener('click', () => this.sync.stop());
             }
         }
 
-        // Initialize clients
-        const client1Instance = new DemoSyncAudio(client1);
-        const client2Instance = new DemoSyncAudio(client2);
-
-        // Setup UI event listeners
-        document.getElementById('startBtn1').addEventListener('click', () => client1Instance.startSync());
-        document.getElementById('pauseBtn1').addEventListener('click', () => client1Instance.pauseSync());
-        document.getElementById('stopBtn1').addEventListener('click', () => client1Instance.stopSync());
-
-        document.getElementById('startBtn2').addEventListener('click', () => client2Instance.startSync());
-        document.getElementById('pauseBtn2').addEventListener('click', () => client2Instance.pauseSync());
-        document.getElementById('stopBtn2').addEventListener('click', () => client2Instance.stopSync());
-
-        // Update audio elements
-        document.getElementById('audioPlayer1').src = audioFile;
-        document.getElementById('audioPlayer2').src = audioFile;
-
-        // Generate QR code
-        generateQRCode();
-
-        // Handle page visibility changes
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                // Page is hidden, pause audio
-                client1Instance.pauseSync();
-                client2Instance.pauseSync();
+        async function init() {
+            if (typeof SyncAudio !== 'function') {
+                document.querySelectorAll('.status-badge').forEach((badge) => {
+                    badge.className = 'status-badge status-connecting';
+                    badge.textContent = 'Library failed to load';
+                });
+                return;
             }
-        });
 
-        // Expose to window for debugging
-        window.client1 = client1Instance;
-        window.client2 = client2Instance;
+            // Panel 1 claims the master role and panel 2 defers to it, so the
+            // demo is deterministic rather than relying on a tie-break.
+            const device1 = new DemoPanel(1, { autoMaster: true, sessionAlias: 'Device 1' });
+            const device2 = new DemoPanel(2, { autoMaster: false, sessionAlias: 'Device 2' });
+
+            await device1.start();
+            await device2.start();
+
+            generateQRCode();
+
+            // Exposed for poking at from the console.
+            window.device1 = device1;
+            window.device2 = device2;
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
     </script>
+
 </body>
 </html>
